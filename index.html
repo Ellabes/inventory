@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Municipal Assembly Inventory System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-role {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .stock-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stock-low {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .stock-normal {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .transaction-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .transaction-out {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .transaction-in {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .department-tag {
+            background: #e0e7ff;
+            color: #504d76;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a5568;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn.active {
+            border-color: #676c80;
+            background: #f0f4ff;
+        }
+
+        .admin-only {
+            border-left: 4px solid #dc2626;
+            background-color: #fef2f2;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        .admin-only-label {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-bar {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+            }
+        }
+        /* Add this to your existing CSS */
+.admin-column {
+    display: none;
+}
+
+.admin-column.show {
+    display: table-cell;
+}
+
+/* Update the existing admin-feature styles for tables */
+table .admin-feature {
+    display: none;
+}
+
+.admin-table .admin-feature {
+    display: table-cell;
+}
+
+/* Ensure proper table layout */
+table {
+    table-layout: auto;
+}
+
+/* Responsive table improvements */
+@media (max-width: 768px) {
+    .table-container {
+        font-size: 14px;
+    }
+    
+    th, td {
+        padding: 10px 8px;
+    }
+    
+    /* Hide less important columns on mobile */
+    .mobile-hidden {
+        display: none;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <h2 class="login-title">Municipal Assembly Inventory</h2>
+            <form id="loginForm" method="POST" action="login.php">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application (Initially Hidden) -->
+    <div id="appContainer" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <div>
+                    <h1>Municipal Assembly Inventory</h1>
+                    <p>Comprehensive inventory management system for municipal operations</p>
+                </div>
+                <div class="user-info">
+                    <span class="user-role" id="currentRoleDisplay">Issuer</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('inventory')">
+                    📦 Inventory Overview
+                </button>
+                <button class="nav-tab" onclick="switchTab('transactions')">
+                    📋 Transaction History
+                </button>
+                <button class="nav-tab admin-feature" onclick="switchTab('reports')" style="display: none;">
+                    📊 Reports & Analytics
+                </button>
+                <button class="nav-tab admin-feature" onclick="switchTab('audit')" style="display: none;">
+                    🔍 Audit Log
+                </button>
+                <button class="nav-tab admin-feature" onclick="switchTab('settings')" style="display: none;">
+                    ⚙️ System Settings
+                </button>
+            </div>
+
+            <!-- Inventory Tab -->
+            <div id="inventory" class="tab-content active">
+                <div class="content-card">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalItems">0</div>
+                            <div class="stat-label">Total Items</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="lowStockCount">0</div>
+                            <div class="stat-label">Low Stock Items</div>
+                        </div>
+                        <div class="stat-card admin-feature" style="display: none;">
+                            <div class="stat-number" id="totalValue">¢0</div>
+                            <div class="stat-label">Total Inventory Value</div>
+                        </div>
+                    </div>
+
+                    <div id="lowStockAlert" class="alert alert-warning" style="display: none;">
+                        <span>⚠️</span>
+                        <span>Some items are running low on stock! Check the inventory below.</span>
+                    </div>
+
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="Search items by name or category..." id="searchInput">
+                        <button class="btn btn-primary admin-feature" onclick="showAddItemModal()" style="display: none;">
+                            ➕ Add New Item
+                        </button>
+                        <button class="btn" style="background: #10b981; color: white;" onclick="showRestockModal()">
+                            📦 Restock Items
+                        </button>
+                        <button class="btn btn-warning" onclick="showIssueItemModal()">
+                            📤 Issue Item
+                        </button>
+                    </div>
+
+                  <div class="table-container">
+    <table id="inventoryTable">
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Current Stock</th>
+                <th class="admin-feature">Min Stock</th>
+                <th class="admin-feature">Unit Price</th>
+                <th>Status</th>
+                <th class="admin-feature">Total Value</th>
+            </tr>
+        </thead>
+        <tbody id="inventoryTableBody">
+        </tbody>
+    </table>
+</div>
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions" class="tab-content">
+                <div class="content-card">
+                    <h2 style="margin-bottom: 20px; color: #374151;">Transaction History</h2>
+                    
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="Search transactions..." id="transactionSearch">
+                        <select class="search-input" style="flex: none; width: 200px;" id="departmentFilter">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="transactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Recipient/Supplier</th>
+                                    <th>Department</th>
+                                    <th>Type</th>
+                                    <th class="admin-feature" style="display: none;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab (Admin Only) -->
+            <div id="reports" class="tab-content">
+                <div class="content-card">
+                    <h2 style="margin-bottom: 20px; color: #374151;">Reports & Analytics</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalTransactions">0</div>
+                            <div class="stat-label">Total Transactions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="mostActivedept">-</div>
+                            <div class="stat-label">Most Active Department</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="itemsIssued">0</div>
+                            <div class="stat-label">Items Issued This Month</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 15px; color: #374151;">Low Stock Items Requiring Attention</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Current Stock</th>
+                                        <th>Min Stock</th>
+                                        <th>Shortage</th>
+                                        <th>Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lowStockTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 15px; color: #374151;">Inventory Valuation by Category</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Total Items</th>
+                                        <th>Total Value</th>
+                                        <th>% of Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoryValuationBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Log Tab (Admin Only) -->
+            <div id="audit" class="tab-content">
+                <div class="content-card">
+                    <h2 style="margin-bottom: 20px; color: #374151;">Audit Log</h2>
+                    <p class="admin-only">This section contains all system changes and critical operations for compliance and auditing purposes.</p>
+                    
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="Search audit log..." id="auditSearch">
+                        <select class="search-input" style="flex: none; width: 200px;" id="auditActionFilter">
+                            <option value="">All Actions</option>
+                            <option value="user_login">User Login</option>
+                            <option value="item_added">Item Added</option>
+                            <option value="item_modified">Item Modified</option>
+                            <option value="stock_adjusted">Stock Adjusted</option>
+                            <option value="settings_changed">Settings Changed</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditLogBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab (Admin Only) -->
+            <div id="settings" class="tab-content">
+                <div class="content-card">
+                    <h2 style="margin-bottom: 20px; color: #374151;">System Settings</h2>
+                    <p class="admin-only">These settings control system behavior and affect all users. Changes are logged for auditing purposes.</p>
+                    
+                    <div class="admin-only" style="margin-bottom: 25px;">
+                        <h3 style="margin-bottom: 15px; color: #374151;">Inventory Settings</h3>
+                        <div class="form-group">
+                            <label for="lowStockThreshold">Low Stock Notification Threshold (%)</label>
+                            <input type="number" id="lowStockThreshold" value="20" min="0" max="100">
+                            <p style="font-size: 0.8rem; color: #6b7280; margin-top: 5px;">Percentage above minimum stock level to trigger warnings</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="autoBackup">Automatic Backup Frequency</label>
+                            <select id="autoBackup">
+                                <option value="daily">Daily</option>
+                                <option value="weekly" selected>Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-only">
+                        <h3 style="margin-bottom: 15px; color: #374151;">User Management</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                        <th>Last Login</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userManagementBody">
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <button class="btn btn-primary" style="margin-top: 15px;" onclick="showAddUserModal()">
+                            ➕ Add New User
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Item Modal -->
+        <div id="addItemModal" class="modal">
+            <div class="modal-content">
+                <h3 style="margin-bottom: 20px; color: #374151;">Add New Item</h3>
+                <form id="addItemForm" method="POST" action="add_item.php">
+                    <div class="form-group">
+                        <label for="itemName">Item Name</label>
+                        <input type="text" id="itemName" name="itemName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemCategory">Category</label>
+                        <select id="itemCategory" name="itemCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Stationery">Stationery</option>
+                            <option value="Tools">Tools</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="currentStock">Current Stock</label>
+                        <input type="number" id="currentStock" name="currentStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="minStock">Minimum Stock Level</label>
+                        <input type="number" id="minStock" name="minStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="unitPrice">Unit Price</label>
+                        <input type="number" id="unitPrice" name="unitPrice" min="0" step="0.01" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="closeModal('addItemModal')" style="background: #6b7280; color: white;">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Restock Item Modal -->
+        <div id="restockModal" class="modal">
+            <div class="modal-content">
+                <h3 style="margin-bottom: 20px; color: #374151;">Restock Items</h3>
+                <form id="restockForm" method="POST" action="restock_item.php">
+                    <div class="form-group">
+                        <label for="restockItemSelect">Select Item to Restock</label>
+                        <select id="restockItemSelect" name="itemId" required>
+                            <option value="">Choose an item</option>
+                        </select>
+                    </div>
+                    <div id="currentStockInfo" style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: none;">
+                        <p style="margin: 0; color: #4b5563;"><strong>Current Stock:</strong> <span id="currentStockDisplay">0</span></p>
+                        <p style="margin: 5px 0 0 0; color: #4b5563;"><strong>Minimum Stock:</strong> <span id="minStockDisplay">0</span></p>
+                    </div>
+                    <div class="form-group">
+                        <label for="restockQuantity">Quantity to Add</label>
+                        <input type="number" id="restockQuantity" name="quantity" min="1" required placeholder="Enter quantity received">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplierName">Supplier (Optional)</label>
+                        <input type="text" id="supplierName" name="supplier" placeholder="Enter supplier name">
+                    </div>
+                    <div class="form-group">
+                        <label for="restockNotes">Notes (Optional)</label>
+                        <input type="text" id="restockNotes" name="notes" placeholder="Purchase order, batch number, etc.">
+                    </div>
+                    <div id="newStockPreview" style="background: #ecfdf5; padding: 15px; border-radius: 8px; margin-top: 15px; display: none;">
+                        <p style="margin: 0; color: #065f46; font-weight: 600;">
+                            <strong>New Stock Level:</strong> <span id="newStockAmount">0</span>
+                        </p>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="closeModal('restockModal')" style="background: #6b7280; color: white;">Cancel</button>
+                        <button type="submit" class="btn" style="background: #10b981; color: white;">Add to Stock</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Issue Item Modal -->
+        <div id="issueItemModal" class="modal">
+            <div class="modal-content">
+                <h3 style="margin-bottom: 20px; color: #374151;">Issue Item</h3>
+                <form id="issueItemForm" method="POST" action="issue_item.php">
+                    <div class="form-group">
+                        <label for="issueItemSelect">Select Item</label>
+                        <select id="issueItemSelect" name="itemId" required>
+                            <option value="">Choose an item</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issueQuantity">Quantity</label>
+                        <input type="number" id="issueQuantity" name="quantity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientName">Recipient Name</label>
+                        <input type="text" id="recipientName" name="recipient" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientDept">Department</label>
+                        <select id="recipientDept" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Central Administration">Administration</option>
+                            <option value="Public Relations">Public Relations</option>
+                            <option value="Enviromental Health">Envirromental Health</option>
+                            <option value="Developmental Planning">Developmental Planning</option>
+                            <option value="Procurement">Procurement</option>
+                            <option value="Budget">Budget</option>
+                            <option value="MIS">MIS</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Revenue">Revenue</option>
+                            <option value="Internal Audit">Internal Audit</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Social Welfare and Community Development ">Social Welfare and Community Development</option>
+                            <option value="NADMO"> NADMO</option>
+                            <option value="Works">Works</option>
+                            <option value="Education Directorate">Education Directorate</option>
+                            <option value="Estate">Estate</option>
+                            <option value="Physical Planning">Physical Planning</option>
+                            <option value="Stores">Stores</option>
+                            <option value="Internal Audit">Internal Audit</option>
+                            <option value="Agriculture">Agriculture</option>
+                            <option value="Statistics">Statistics</option>
+                            <option value="Trade and Industry">Trade and Industry</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Information Services">Information Services</option>
+                            <option value="Client Service">Client Service</option>
+                            <option value="Health Directorate">Health Directorate</option>
+                            <option value="Records Management">Records Management</option>
+                            <option value="Urban Roads Department">Urban Roads Department</option>
+                            <option value="Birth and Death Registration">Birth and Death Registration</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="closeModal('issueItemModal')" style="background: #6b7280; color: white;">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Issue Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add User Modal -->
+        <div id="addUserModal" class="modal">
+            <div class="modal-content">
+                <h3 style="margin-bottom: 20px; color: #374151;">Add New User</h3>
+                <form id="addUserForm" method="POST" action="add_users.php">
+                    <div class="form-group">
+                        <label for="newUsername">Username</label>
+                        <input type="text" id="newUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Password</label>
+                        <input type="password" id="newPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newRole">Role</label>
+                        <select id="newRole" name="role" required>
+                            <option value="issuer">Issuer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn" onclick="closeModal('addUserModal')" style="background: #6b7280; color: white;">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Current user information
+        let currentUser = {
+            username: '',
+            role: 'issuer' // Default role
+        };
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                
+                fetch('login.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        login(data.username, data.role);
+                    } else {
+                        alert('Login failed: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Login failed. Please try again.');
+                });
+            });
+
+            // Form submissions with AJAX
+            document.getElementById('addItemForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitForm(this, 'Item added successfully!');
+            });
+
+            document.getElementById('restockForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitForm(this, 'Stock updated successfully!');
+            });
+
+            document.getElementById('issueItemForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitForm(this, 'Item issued successfully!');
+            });
+
+            document.getElementById('addUserForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitForm(this, 'User added successfully!');
+            });
+
+            // Dynamic updates
+            document.getElementById('restockItemSelect').addEventListener('change', updateRestockInfo);
+            document.getElementById('issueItemSelect').addEventListener('change', updateIssueInfo);
+            document.getElementById('restockQuantity').addEventListener('input', updateRestockPreview);
+
+            // Load initial data if already logged in
+            checkLoginStatus();
+        });
+
+        // Check if user is already logged in
+        function checkLoginStatus() {
+            fetch('check_login.php')
+            .then(response => response.json())
+            .then(data => {
+                if (data.loggedIn) {
+                    login(data.username, data.role);
+                }
+            })
+            .catch(error => {
+                console.error('Error checking login status:', error);
+            });
+        }
+
+        // Generic form submission function
+        function submitForm(form, successMessage) {
+            const formData = new FormData(form);
+            
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(successMessage);
+                    closeModal(form.closest('.modal').id);
+                    form.reset();
+                    updateDashboard();
+                } else {
+                    alert('Operation failed: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Operation failed. Please try again.');
+            });
+        }
+
+        // Login function
+        function login(username, role) {
+            currentUser.username = username;
+            currentUser.role = role;
+            
+            // Show/hide admin features based on role
+            const adminFeatures = document.querySelectorAll('.admin-feature');
+            if (role === 'admin') {
+                adminFeatures.forEach(el => el.style.display = '');
+                document.getElementById('currentRoleDisplay').textContent = 'Admin';
+            } else {
+                adminFeatures.forEach(el => el.style.display = 'none');
+                document.getElementById('currentRoleDisplay').textContent = 'Issuer';
+            }
+            
+            // Switch to app view
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            // Load dashboard data
+            updateDashboard();
+        }
+
+        // Logout function
+        function logout() {
+            fetch('logout.php')
+            .then(() => {
+                currentUser.username = '';
+                currentUser.role = 'issuer';
+                
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('appContainer').style.display = 'none';
+                document.getElementById('loginForm').reset();
+            })
+            .catch(error => {
+                console.error('Error during logout:', error);
+            });
+        }
+        // Utility function to format dates safely - ADD THIS TO YOUR JAVASCRIPT
+function formatDate(dateString) {
+    if (!dateString) return '-';
+    
+    try {
+        // Try parsing as Date object first
+        const date = new Date(dateString);
+        if (!isNaN(date.getTime())) {
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+        
+        // If that fails, try parsing MySQL datetime format manually
+        if (typeof dateString === 'string') {
+            // Handle formats like: "2025-10-07 15:30:00" or "2025-10-07"
+            const datePart = dateString.split(' ')[0];
+            const parts = datePart.split('-');
+            if (parts.length === 3) {
+                const [year, month, day] = parts;
+                const parsedDate = new Date(year, month - 1, day);
+                if (!isNaN(parsedDate.getTime())) {
+                    return parsedDate.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                }
+            }
+        }
+    } catch (e) {
+        console.error('Date formatting error:', e);
+    }
+    
+    // If all parsing fails, return the original string or a placeholder
+    return dateString || '-';
+}
+
+        // Update dashboard with data from server
+        function updateDashboard() {
+            // Load inventory data
+            fetch('get_inventory.php')
+            .then(response => response.json())
+            .then(data => {
+                populateInventoryTable(data);
+                updateInventoryStats(data);
+                populateRestockDropdown(data);
+                populateIssueDropdown(data);
+            })
+            .catch(error => {
+                console.error('Error loading inventory:', error);
+            });
+
+            // Load transaction data
+            fetch('get_transactions.php')
+            .then(response => response.json())
+            .then(data => {
+                populateTransactionsTable(data);
+                updateTransactionStats(data);
+            })
+            .catch(error => {
+                console.error('Error loading transactions:', error);
+            });
+
+            // Load reports data if admin
+            if (currentUser.role === 'admin') {
+                fetch('get_reports.php')
+                .then(response => response.json())
+                .then(data => {
+                    populateReportsData(data);
+                })
+                .catch(error => {
+                    console.error('Error loading reports:', error);
+                });
+
+                fetch('get_audit_log.php')
+                .then(response => response.json())
+                .then(data => {
+                    populateAuditLog(data);
+                })
+                .catch(error => {
+                    console.error('Error loading audit log:', error);
+                });
+
+                fetch('get_users.php')
+                .then(response => response.json())
+                .then(data => {
+                    populateUserManagement(data);
+                })
+                .catch(error => {
+                    console.error('Error loading users:', error);
+                });
+            }
+        }
+
+// Populate inventory table
+function populateInventoryTable(data) {
+    const tbody = document.getElementById('inventoryTableBody');
+    tbody.innerHTML = '';
+    
+    // Show/hide admin columns based on user role
+    const adminColumns = document.querySelectorAll('#inventoryTable .admin-feature');
+    if (currentUser.role === 'admin') {
+        adminColumns.forEach(col => col.style.display = 'table-cell');
+    } else {
+        adminColumns.forEach(col => col.style.display = 'none');
+    }
+    
+    if (data.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="7" class="empty-state"><h3>No inventory items found</h3><p>Add items to see them listed here.</p></td>`;
+        tbody.appendChild(row);
+        return;
+    }
+    
+    data.forEach(item => {
+        const stockStatus = item.current_stock < item.min_stock ? 'Low' : 'Normal';
+        const statusClass = stockStatus === 'Low' ? 'stock-low' : 'stock-normal';
+        
+        const row = document.createElement('tr');
+        
+        if (currentUser.role === 'admin') {
+            // Show all columns for admin
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.category}</td>
+                <td>${item.current_stock}</td>
+                <td class="admin-feature">${item.min_stock}</td>
+                <td class="admin-feature">¢${parseFloat(item.unit_price).toFixed(2)}</td>
+                <td><span class="stock-status ${statusClass}">${stockStatus}</span></td>
+                <td class="admin-feature">¢${(item.current_stock * item.unit_price).toFixed(2)}</td>
+            `;
+        } else {
+            // Show only basic columns for issuer
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.category}</td>
+                <td>${item.current_stock}</td>
+                <td><span class="stock-status ${statusClass}">${stockStatus}</span></td>
+            `;
+        }
+        tbody.appendChild(row);
+    });
+    
+    // Update table column count based on user role
+    updateTableLayout();
+}
+
+// Function to update table layout based on user role
+function updateTableLayout() {
+    const table = document.getElementById('inventoryTable');
+    const headers = table.querySelectorAll('thead th');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    if (currentUser.role === 'admin') {
+        // Admin sees all columns
+        headers.forEach(header => header.style.display = 'table-cell');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            cells.forEach(cell => cell.style.display = 'table-cell');
+        });
+    } else {
+        // Issuer sees only basic columns (first 3 columns + status)
+        headers.forEach((header, index) => {
+            if (index < 3 || index === 5) { // Show Name, Category, Current Stock, Status
+                header.style.display = 'table-cell';
+            } else {
+                header.style.display = 'none';
+            }
+        });
+        
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            cells.forEach((cell, index) => {
+                if (index < 3 || index === 5) { // Show Name, Category, Current Stock, Status
+                    cell.style.display = 'table-cell';
+                } else {
+                    cell.style.display = 'none';
+                }
+            });
+        });
+    }
+}
+        // Update inventory statistics
+        function updateInventoryStats(data) {
+            const totalItems = data.length;
+            const lowStockCount = data.filter(item => item.current_stock < item.min_stock).length;
+            const totalValue = data.reduce((sum, item) => sum + (item.current_stock * item.unit_price), 0);
+            
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('lowStockCount').textContent = lowStockCount;
+            document.getElementById('totalValue').textContent = `¢${totalValue.toFixed(2)}`;
+            
+            // Show/hide low stock alert
+            document.getElementById('lowStockAlert').style.display = lowStockCount > 0 ? 'flex' : 'none';
+        }
+
+        // Populate restock dropdown
+        function populateRestockDropdown(data) {
+            const select = document.getElementById('restockItemSelect');
+            select.innerHTML = '<option value="">Choose an item</option>';
+            
+            data.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = `${item.name} (Current: ${item.current_stock})`;
+                option.dataset.currentStock = item.current_stock;
+                option.dataset.minStock = item.min_stock;
+                select.appendChild(option);
+            });
+        }
+
+        // Populate issue dropdown
+        function populateIssueDropdown(data) {
+            const select = document.getElementById('issueItemSelect');
+            select.innerHTML = '<option value="">Choose an item</option>';
+            
+            data.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = `${item.name} (Available: ${item.current_stock})`;
+                option.dataset.currentStock = item.current_stock;
+                select.appendChild(option);
+            });
+        }
+
+        // Update restock info when item is selected
+        function updateRestockInfo() {
+            const select = document.getElementById('restockItemSelect');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value) {
+                document.getElementById('currentStockDisplay').textContent = selectedOption.dataset.currentStock;
+                document.getElementById('minStockDisplay').textContent = selectedOption.dataset.minStock;
+                document.getElementById('currentStockInfo').style.display = 'block';
+                updateRestockPreview();
+            } else {
+                document.getElementById('currentStockInfo').style.display = 'none';
+                document.getElementById('newStockPreview').style.display = 'none';
+            }
+        }
+
+        // Update restock preview
+        function updateRestockPreview() {
+            const currentStock = parseInt(document.getElementById('currentStockDisplay').textContent);
+            const quantity = parseInt(document.getElementById('restockQuantity').value) || 0;
+            
+            if (quantity > 0) {
+                document.getElementById('newStockAmount').textContent = currentStock + quantity;
+                document.getElementById('newStockPreview').style.display = 'block';
+            } else {
+                document.getElementById('newStockPreview').style.display = 'none';
+            }
+        }
+
+        // Update issue info when item is selected
+        function updateIssueInfo() {
+            const select = document.getElementById('issueItemSelect');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value) {
+                const maxQuantity = parseInt(selectedOption.dataset.currentStock);
+                document.getElementById('issueQuantity').max = maxQuantity;
+                
+                if (maxQuantity === 0) {
+                    alert('This item is out of stock!');
+                }
+            }
+        }
+
+// Populate transactions table
+function populateTransactionsTable(data) {
+    const tbody = document.getElementById('transactionsTableBody');
+    tbody.innerHTML = '';
+    
+    if (data.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="7" class="empty-state"><h3>No transactions found</h3><p>Transactions will appear here once items are issued or restocked.</p></td>`;
+        tbody.appendChild(row);
+        return;
+    }
+    
+    data.forEach(transaction => {
+        const badgeClass = transaction.type === 'out' ? 'transaction-out' : 'transaction-in';
+        const badgeText = transaction.type === 'out' ? 'Issued' : 'Restocked';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${formatDate(transaction.transaction_date)}</td>
+            <td>${transaction.item_name}</td>
+            <td>${transaction.quantity}</td>
+            <td>${transaction.recipient || transaction.supplier || '-'}</td>
+            <td><span class="department-tag">${transaction.department || '-'}</span></td>
+            <td><span class="transaction-badge ${badgeClass}">${badgeText}</span></td>
+            <td class="admin-feature">
+                <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+        // Update transaction statistics
+function updateTransactionStats(data) {
+    document.getElementById('totalTransactions').textContent = data.length;
+    
+    // Calculate most active department
+    const deptCounts = {};
+    data.forEach(transaction => {
+        if (transaction.department) {
+            deptCounts[transaction.department] = (deptCounts[transaction.department] || 0) + 1;
+        }
+    });
+    
+    let mostActiveDept = '-';
+    let maxCount = 0;
+    for (const dept in deptCounts) {
+        if (deptCounts[dept] > maxCount) {
+            maxCount = deptCounts[dept];
+            mostActiveDept = dept;
+        }
+    }
+    
+    document.getElementById('mostActivedept').textContent = mostActiveDept;
+    
+    // Calculate items issued this month
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+    const itemsThisMonth = data.filter(transaction => {
+        if (!transaction.transaction_date) return false;
+        const transactionDate = new Date(transaction.transaction_date);
+        return transaction.type === 'out' && 
+               transactionDate.getMonth() === currentMonth && 
+               transactionDate.getFullYear() === currentYear;
+    }).reduce((sum, transaction) => sum + (parseInt(transaction.quantity) || 0), 0);
+    
+    document.getElementById('itemsIssued').textContent = itemsThisMonth;
+}
+
+        // Populate reports data
+function populateReportsData(data) {
+    // Update the stats cards
+    document.getElementById('totalTransactions').textContent = data.totalTransactions || 0;
+    document.getElementById('mostActivedept').textContent = data.mostActiveDept || '-';
+    document.getElementById('itemsIssued').textContent = data.itemsIssuedThisMonth || 0;
+    
+    // Low stock items
+    const lowStockBody = document.getElementById('lowStockTableBody');
+    lowStockBody.innerHTML = '';
+    
+    if (data.lowStockItems && data.lowStockItems.length > 0) {
+        data.lowStockItems.forEach(item => {
+            const shortage = item.min_stock - item.current_stock;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.current_stock}</td>
+                <td>${item.min_stock}</td>
+                <td>${shortage > 0 ? shortage : 0}</td>
+                <td>${item.category}</td>
+            `;
+            lowStockBody.appendChild(row);
+        });
+    } else {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="5" class="empty-state"><h3>No low stock items</h3><p>All items are sufficiently stocked.</p></td>`;
+        lowStockBody.appendChild(row);
+    }
+    
+    // Category valuation
+    const categoryBody = document.getElementById('categoryValuationBody');
+    categoryBody.innerHTML = '';
+    
+    if (data.categoryValuation && data.categoryValuation.length > 0) {
+        data.categoryValuation.forEach(category => {
+            const percentage = data.totalInventoryValue > 0 ? 
+                ((category.total_value / data.totalInventoryValue) * 100).toFixed(1) : '0.0';
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${category.category}</td>
+                <td>${category.item_count}</td>
+                <td>¢${parseFloat(category.total_value || 0).toFixed(2)}</td>
+                <td>${percentage}%</td>
+            `;
+            categoryBody.appendChild(row);
+        });
+    } else {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="4" class="empty-state"><h3>No category data</h3><p>Add items to see category valuation.</p></td>`;
+        categoryBody.appendChild(row);
+    }
+}
+        // Populate audit log
+function populateAuditLog(data) {
+    const auditBody = document.getElementById('auditLogBody');
+    auditBody.innerHTML = '';
+    
+    data.forEach(log => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${formatDate(log.timestamp)}</td>
+            <td>${log.username}</td>
+            <td>${formatAuditAction(log.action)}</td>
+            <td>${log.details}</td>
+        `;
+        auditBody.appendChild(row);
+    });
+}
+
+        // Format audit action for display
+        function formatAuditAction(action) {
+            const actionMap = {
+                'user_login': 'User Login',
+                'item_added': 'Item Added',
+                'item_modified': 'Item Modified',
+                'stock_adjusted': 'Stock Adjusted',
+                'settings_changed': 'Settings Changed'
+            };
+            
+            return actionMap[action] || action;
+        }
+
+        // Populate user management
+        function populateUserManagement(data) {
+            const userBody = document.getElementById('userManagementBody');
+            userBody.innerHTML = '';
+            
+            data.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.role === 'admin' ? 'Admin' : 'Issuer'}</td>
+                    <td>${user.last_login ? new Date(user.last_login).toLocaleString() : 'Never'}</td>
+                    <td><span class="stock-status ${user.status === 'active' ? 'stock-normal' : 'stock-low'}">${user.status}</span></td>
+                    <td>
+                        <button class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;">Edit</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+                    </td>
+                `;
+                userBody.appendChild(row);
+            });
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.nav-tab');
+            tabButtons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Update data if needed
+            if (tabName === 'reports' || tabName === 'audit' || tabName === 'settings') {
+                updateDashboard();
+            }
+        }
+
+        // Modal functions
+        function showAddItemModal() {
+            document.getElementById('addItemModal').classList.add('show');
+        }
+
+        function showRestockModal() {
+            document.getElementById('restockModal').classList.add('show');
+        }
+
+        function showIssueItemModal() {
+            document.getElementById('issueItemModal').classList.add('show');
+        }
+
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
